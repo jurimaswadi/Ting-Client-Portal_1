@@ -1,39 +1,50 @@
-# Ting Client Portal
+Ting Client Portal
 
-Team project. Each student codes her own task (CF-01 … CF-04) and pushes it to this repository.
+CPIT 251 – Software Engineering · Group 1 · Methodology: Waterfall
 
-| Task | Feature | Owner |
-|------|---------|-------|
-| 1 | CF-01 Project Information, Status & Current Phase | _name_ |
-| 2 | CF-01 Deadlines & Milestones | _name_ |
-| 3 | CF-02 Client Actions & Status Updates | _name_ |
-| 4 | CF-03 File Upload & File Validation | _name_ |
-| 5 | CF-04 Deliverable Review, Approval & Change Requests | _name_ |
+Team: Maya Kalantan, Juri Maswadi, Dana Zaitooni, Joori Khalid Alghamdi, Waad Alzahrani
 
-## Folder layout
-```
-src/main/java/portal/model     data classes (User, Role, ClientAction, ...)
-src/main/java/portal/service   logic (ClientActionService, ...)
-src/main/java/portal/demo      sample data and console demos
-src/main/java/portal/ui        text screens
-src/test/java/portal/...       JUnit tests
-```
+About the project
 
-## Run Task 3 (CF-02)
-```
-mvn test                                  # run the tests
-mvn -q compile exec:java                  # open the console screen
-```
-No Maven? Open the folder in IntelliJ / VS Code and run `ClientActionConsole.main()`.
+Clients of a service company struggle to know their project status, upcoming milestones, deliverables and what they must respond to, because information is scattered across messages and tools. The Ting Client Portal is a Java prototype that shows client-safe project information in one application. It uses fictional data and role-based demo users, and it does not connect to any Ting production system.
 
-## Run Task 4 (CF-03 File Upload & Validation)
-```
-mvn -q compile exec:java -Dexec.mainClass=portal.ui.FileUploadConsole
-```
-Rules (FR-06): PDF, PNG, JPEG, DOCX, XLSX only; 1 byte to 10 MB; content must match the extension;
-folder parts are stripped from names (blocks `../`); only Contributors and Project Owners can upload;
-the file can be removed or reselected until it is submitted.
+A client can view project progress, respond to assigned actions, upload a requested file, and review the latest deliverable.
 
-## Notes
-- `User.java` and `Role.java` are **temporary stubs**. When the shared-code owner pushes the real ones, delete the stubs.
-- Read `GITHUB_GUIDE.md` before your first push, and `docs/ARCHITECTURE_AND_SETUP.md` for the architecture.
+Roles
+Role	Can do
+Viewer	View home, projects, deliverables, meetings, updates
+Contributor	Everything a Viewer can, plus respond to assigned actions, upload files, submit client requests
+Project Owner	Everything a Contributor can, plus approve or request changes on a deliverable
+Demo Admin	Load demo data
+Architecture
+
+Client-server with a pipe-and-filter request pipeline. Each request passes through: session and identity → authorization → validation → business logic → response assembly → error mapper → localization (Arabic by default, English switch). The full design (use case, architecture, class and sequence diagrams) is in the project report.
+
+Features and team tasks
+Task	Feature	Requirement	Owner	Status
+1	CF-01 Project Information, Status & Current Phase	FR-02		
+2	CF-01 Deadlines & Milestones	FR-02, FR-07		
+3	CF-02 Client Actions & Status Updates	FR-03		
+4	CF-03 File Upload & File Validation	FR-06		
+5	CF-04 Deliverable Review, Approval & Change Requests	FR-05		
+Project structure
+src/main/java/portal/model      data classes (User, Role, ClientAction, FileUpload, ...)
+src/main/java/portal/service    business logic, validation and error types
+src/main/java/portal/demo       fictional demo data
+src/main/java/portal/ui         console screens
+src/test/java/portal            JUnit tests
+docs/                           documentation
+How to run
+
+Requirements: JDK 17 and Maven.
+
+mvn test                                                                        # run all tests
+mvn -q compile exec:java                                                        # client actions console
+mvn -q compile exec:java -Dexec.mainClass=portal.ui.FileUploadConsole           # file upload console
+Testing
+
+Application-level tests cover CF-01 to CF-04 (NFR-09). Results are recorded in docs/test-results.md; anything not done is marked "not run".
+
+Course information
+
+CPIT 251 course project.
