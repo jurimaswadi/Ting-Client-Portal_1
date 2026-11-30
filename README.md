@@ -68,4 +68,5 @@ anything not done is marked "not run".
 
 ## Course information
 
-CPIT 251 course project. All data in this repository is fictional.
+CPIT 251 course project. 
+
