@@ -1,27 +1,42 @@
 package portal.ui;
 
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.Scanner;
+import java.util.Set;
 
-import portal.demo.DemoData;
 import portal.model.FileUpload;
+import portal.model.Role;
 import portal.model.User;
+import portal.service.FileError;
 import portal.service.FileException;
 import portal.service.FileUploadService;
 
-/** Text screen for CF-03 / FR-06: select a real file, see name/type/size, remove or reselect, then submit. */
+/**
+ * Text screen for CF-03 / FR-06: select a real file, see name/type/size,
+ * remove or reselect it, then submit. Uses its own fictional demo users,
+ * so it does not depend on the other tasks.
+ * Run main() from the IDE and type the path of a file WITHOUT quotes.
+ */
 public class FileUploadConsole {
+
+    private static final User[] USERS = {
+            new User("u1", "Sara", Role.PROJECT_OWNER, "Acme", Set.of("P1", "P2")),
+            new User("u2", "Noor", Role.CONTRIBUTOR, "Acme", Set.of("P1")),
+            new User("u3", "Lina", Role.VIEWER, "Acme", Set.of("P1")),
+            new User("u4", "Omar", Role.CONTRIBUTOR, "Other", Set.of("P9")),
+    };
 
     public static void main(String[] args) {
         FileUploadService service = new FileUploadService();
-        User[] users = DemoData.users();
         Scanner in = new Scanner(System.in);
-        for (int i = 0; i < users.length; i++) {
-            System.out.println((i + 1) + ") " + users[i].getName() + " (" + users[i].getRole() + ")");
+        for (int i = 0; i < USERS.length; i++) {
+            System.out.println((i + 1) + ") " + USERS[i].getName() + " (" + USERS[i].getRole() + ")");
         }
-        int n = Math.max(1, Math.min(users.length, parse(ask(in, "Log in as number: "))));
-        User me = users[n - 1];
+        int n = Math.max(1, Math.min(USERS.length, parse(ask(in, "Log in as number: "))));
+        User me = USERS[n - 1];
+        System.out.println("Logged in as " + me.getName() + " (" + me.getRole() + ")");
         FileUpload current = null;
 
         while (true) {
@@ -30,49 +45,65 @@ public class FileUploadConsole {
             String option = ask(in, "Choose: ");
             try {
                 switch (option) {
-                    case "1": current = pick(service, me, ask(in, "File path: ")); break;
+                    case "1": {
+                        String path = ask(in, "File path: ");
+                        current = service.select(me, nameOf(path), bytesOf(path));
+                        break;
+                    }
                     case "2": need(current).remove(); break;
-                    case "3": reselect(need(current), ask(in, "File path: ")); break;
-                    case "4":
+                    case "3": {
+                        String path = ask(in, "File path: ");
+                        need(current).reselect(nameOf(path), bytesOf(path));
+                        break;
+                    }
+                    case "4": {
                         String project = ask(in, "Project id: ");
                         System.out.println("Submitted: " + service.submit(me, project, need(current)));
                         break;
-                    case "5":
-                        String p = ask(in, "Project id: ");
-                        service.getFilesForProject(me, p).forEach(f -> System.out.println("  " + f.getFileId() + " " + f));
+                    }
+                    case "5": {
+                        String project = ask(in, "Project id: ");
+                        service.getFilesForProject(me, project)
+                                .forEach(f -> System.out.println("  " + f.getFileId() + " " + f));
                         break;
+                    }
                     case "0": return;
                     default: System.out.println("Please choose 0-5.");
                 }
             } catch (FileException e) {
                 System.out.println("Error: " + e.getMessage());
-            } catch (java.io.IOException e) {
-                System.out.println("Could not read that file.");
+            } catch (java.io.IOException | InvalidPathException e) {
+                System.out.println("Could not read that file. Check the path (no quotes).");
             }
         }
     }
 
-    private static FileUpload pick(FileUploadService s, User me, String path) throws java.io.IOException {
-        return s.select(me, Path.of(path).getFileName().toString(), Files.readAllBytes(Path.of(path)));
+    private static String nameOf(String path) {
+        return Path.of(path).getFileName().toString();
     }
 
-    private static void reselect(FileUpload u, String path) throws java.io.IOException {
-        u.reselect(Path.of(path).getFileName().toString(), Files.readAllBytes(Path.of(path)));
+    private static byte[] bytesOf(String path) throws java.io.IOException {
+        return Files.readAllBytes(Path.of(path));
     }
 
     private static FileUpload need(FileUpload u) {
         if (u == null) {
-            throw new FileException(portal.service.FileError.NO_FILE);
+            throw new FileException(FileError.NO_FILE);
         }
         return u;
     }
 
     private static int parse(String s) {
-        try { return Integer.parseInt(s); } catch (NumberFormatException e) { return 1; }
+        try {
+            return Integer.parseInt(s);
+        } catch (NumberFormatException e) {
+            return 1;
+        }
     }
 
+    /** Reads one line; removes any quotes (Windows "Copy as path" adds them). */
     private static String ask(Scanner in, String prompt) {
         System.out.print(prompt);
-        return in.hasNextLine() ? in.nextLine().trim() : "0";
+        return in.hasNextLine() ? in.nextLine().trim().replace("\"", "") : "0";
     }
 }
