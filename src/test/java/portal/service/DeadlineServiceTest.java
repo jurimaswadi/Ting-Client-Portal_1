@@ -2,6 +2,7 @@ package portal.service;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import portal.demo.DemoData;
 import portal.model.Milestone;
 import portal.model.Role;
 import portal.model.User;
@@ -25,7 +26,7 @@ class DeadlineServiceTest {
                 "U001", "Sara",
                 Role.PROJECT_OWNER,
                 "Acme",
-                Set.of("P001", "P002")
+                Set.of("P1", "P2")
         );
     }
 
@@ -33,19 +34,19 @@ class DeadlineServiceTest {
     void testProjectDeadline() {
         assertEquals(
                 LocalDate.of(2026, 12, 20),
-                service.getTargetDate(owner, "P001")
+                service.getTargetDate(owner, "P1")
         );
 
         assertEquals(
                 LocalDate.of(2026, 12, 25),
-                service.getTargetDate(owner, "P002")
+                service.getTargetDate(owner, "P2")
         );
     }
 
     @Test
     void testProjectTimeline() {
         List<Milestone> timeline =
-                service.getTimeline(owner, "P001");
+                service.getTimeline(owner, "P1");
 
         assertEquals(4, timeline.size());
         assertEquals("Requirements",
@@ -61,7 +62,7 @@ class DeadlineServiceTest {
     @Test
     void testMilestoneDueDate() {
         Milestone milestone =
-                service.getTimeline(owner, "P001").get(0);
+                service.getTimeline(owner, "P1").get(0);
 
         assertEquals(
                 LocalDate.of(2026, 10, 20),
@@ -72,7 +73,7 @@ class DeadlineServiceTest {
     @Test
     void testMilestoneCompletionStatus() {
         List<Milestone> timeline =
-                service.getTimeline(owner, "P001");
+                service.getTimeline(owner, "P1");
 
         assertTrue(timeline.get(0).isCompleted());
         assertTrue(timeline.get(1).isCompleted());
@@ -83,19 +84,19 @@ class DeadlineServiceTest {
     @Test
     void testCompletedMilestoneCount() {
         assertEquals(2,
-                service.getCompletedMilestones(owner, "P001"));
+                service.getCompletedMilestones(owner, "P1"));
 
         assertEquals(2,
-                service.getCompletedMilestones(owner, "P002"));
+                service.getCompletedMilestones(owner, "P2"));
     }
 
     @Test
     void testTotalMilestoneCount() {
         assertEquals(4,
-                service.getTotalMilestones(owner, "P001"));
+                service.getTotalMilestones(owner, "P1"));
 
         assertEquals(3,
-                service.getTotalMilestones(owner, "P002"));
+                service.getTotalMilestones(owner, "P2"));
     }
 
     @Test
@@ -103,16 +104,16 @@ class DeadlineServiceTest {
         User viewer = new User(
                 "U002", "Lina",
                 Role.VIEWER, "Acme",
-                Set.of("P001")
+                Set.of("P1")
         );
 
         assertEquals(
                 LocalDate.of(2026, 12, 20),
-                service.getTargetDate(viewer, "P001")
+                service.getTargetDate(viewer, "P1")
         );
 
         assertEquals(4,
-                service.getTimeline(viewer, "P001").size());
+                service.getTimeline(viewer, "P1").size());
     }
 
     @Test
@@ -125,7 +126,7 @@ class DeadlineServiceTest {
 
         IllegalArgumentException error = assertThrows(
                 IllegalArgumentException.class,
-                () -> service.getTargetDate(outsider, "P001")
+                () -> service.getTargetDate(outsider, "P1")
         );
 
         assertEquals("error.project.notFound",
@@ -148,4 +149,25 @@ class DeadlineServiceTest {
         assertEquals("error.project.notFound",
                 error.getMessage());
     }
+    @Test
+    void testSharedDemoUserAccess() {
+        assertEquals(
+                LocalDate.of(2026, 12, 20),
+                service.getTargetDate(DemoData.OWNER, "P1")
+        );
+
+        assertEquals(
+                LocalDate.of(2026, 12, 25),
+                service.getTargetDate(DemoData.OWNER, "P2")
+        );
+
+        assertEquals(2,
+                service.getCompletedMilestones(
+                        DemoData.OWNER, "P1"));
+
+        assertEquals(2,
+                service.getCompletedMilestones(
+                        DemoData.OWNER, "P2"));
+    }
+
 }
