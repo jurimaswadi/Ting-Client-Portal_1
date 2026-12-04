@@ -10,12 +10,12 @@ import java.util.Map;
 public class DeadlineService {
 
     private final Map<String, LocalDate> deadlines = Map.of(
-            "P001", LocalDate.of(2026, 12, 20),
-            "P002", LocalDate.of(2026, 12, 25)
+            "P1", LocalDate.of(2026, 12, 20),
+            "P2", LocalDate.of(2026, 12, 25)
     );
 
     private final Map<String, List<Milestone>> milestones = Map.of(
-            "P001", List.of(
+            "P1", List.of(
                     new Milestone("Requirements",
                             LocalDate.of(2026, 10, 20), true),
                     new Milestone("Design",
@@ -25,7 +25,7 @@ public class DeadlineService {
                     new Milestone("Final Delivery",
                             LocalDate.of(2026, 12, 20), false)
             ),
-            "P002", List.of(
+            "P2", List.of(
                     new Milestone("Requirements",
                             LocalDate.of(2026, 10, 25), true),
                     new Milestone("Development",

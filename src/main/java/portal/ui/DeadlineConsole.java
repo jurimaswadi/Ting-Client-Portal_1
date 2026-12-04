@@ -18,7 +18,7 @@ public class DeadlineConsole {
                 "Sara",
                 Role.PROJECT_OWNER,
                 "Acme",
-                Set.of("P001", "P002")
+                Set.of("P1", "P2")
         );
 
         System.out.println("====================================");
@@ -27,10 +27,10 @@ public class DeadlineConsole {
         System.out.println("====================================");
         System.out.println("Welcome, " + client.getName());
 
-        displayProject(service, client, "P001",
+        displayProject(service, client, "P1",
                 "Client Portal");
 
-        displayProject(service, client, "P002",
+        displayProject(service, client, "P2",
                 "Student Management System");
     }
 
