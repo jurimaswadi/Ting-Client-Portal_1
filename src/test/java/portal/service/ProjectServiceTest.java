@@ -21,10 +21,10 @@ assertFalse(projects.isEmpty());
 
 @Test
 void testRetrieveProjectByValidId() {
-Project project = projectService.getProjectById("P001");
+Project project = projectService.getProjectById("P1");
 
 assertNotNull(project);
-assertEquals("P001", project.getProjectId());
+assertEquals("P1", project.getProjectId());
 }
 
 @Test
@@ -36,35 +36,35 @@ assertNull(project);
 
 @Test
 void testProjectName() {
-Project project = projectService.getProjectById("P001");
+Project project = projectService.getProjectById("P1");
 
 assertEquals("Client Portal", project.getProjectName());
 }
 
 @Test
 void testServiceName() {
-Project project = projectService.getProjectById("P001");
+Project project = projectService.getProjectById("P1");
 
 assertEquals("Web Application Development", project.getServiceName());
 }
 
 @Test
 void testProjectStatus() {
-Project project = projectService.getProjectById("P001");
+Project project = projectService.getProjectById("P1");
 
 assertEquals("In Progress", project.getStatus());
 }
 
 @Test
 void testCurrentPhase() {
-Project project = projectService.getProjectById("P001");
+Project project = projectService.getProjectById("P1");
 
 assertEquals("Implementation", project.getCurrentPhase());
 }
 
 @Test
 void testClientSummary() {
-Project project = projectService.getProjectById("P001");
+Project project = projectService.getProjectById("P1");
 
 assertNotNull(project.getClientSummary());
 assertFalse(project.getClientSummary().isEmpty());
