@@ -12,7 +12,7 @@ public ProjectService() {
 projects = new ArrayList<>();
 
 projects.add(new Project(
-"P001",
+"P1",
 "Client Portal",
 "Web Application Development",
 "In Progress",
@@ -21,7 +21,7 @@ projects.add(new Project(
 ));
 
 projects.add(new Project(
-"P002",
+"P2",
 "Student Management System",
 "Software Development",
 "Under Review",
